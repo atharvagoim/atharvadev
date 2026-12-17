@@ -1,0 +1,85 @@
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.wrap { width: min(1160px, 100% - 2.5rem); margin-inline: auto; }
+.state { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 1.5rem; text-align: center; }
+
+.header { position: fixed; top: 0.75rem; right: 0.75rem; z-index: 10; }
+nav { display: none; position: absolute; top: calc(100% + 0.5rem); right: 0; min-width: 12rem; flex-direction: column; background: var(--white); border: 1px solid #bbb; border-radius: 12px; padding: 0.5rem 1.25rem; }
+nav.open { display: flex; }
+nav a { text-decoration: none; font-weight: 600; font-size: 1.1rem; padding-block: 0.6rem; }
+nav a:hover { text-decoration: underline; }
+.menu { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; background: var(--white); border: 0; border-radius: 12px; cursor: pointer; }
+
+.hero h1 { display: inline-block; white-space: nowrap; font-size: 18vw; font-weight: 900; font-stretch: 125%; letter-spacing: -0.035em; line-height: 1; padding-block: clamp(2rem, 7vw, 5rem) clamp(1rem, 3vw, 2rem); }
+.pfp { width: clamp(180px, 30vw, 280px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; margin: clamp(4.5rem, 8vw, 5.5rem) auto 0; }
+.pfp + div h1 { padding-top: 2rem; }
+.chat { max-width: 720px; padding-block: clamp(3rem, 6vw, 4.5rem); }
+.msg { overflow-wrap: anywhere; }
+.msg.ask { font-size: 1.1rem; color: var(--grey); margin: 4rem 0 1.5rem; }
+.msg.ask:first-child { margin-top: 0; }
+.msg.reply { font-size: 1.15rem; line-height: 1.7; }
+.msg.who-answer { font-weight: 700; font-size: 1.45rem; line-height: 1.4; }
+.resume { align-self: flex-start; margin-top: 1.75rem; }
+
+#experience { border-top: 1px solid #bbb; }
+.section { padding-block: clamp(4.5rem, 9vw, 7rem); scroll-margin-top: 0; }
+section[id] { scroll-margin-top: 0; }
+.section h2 { font-size: clamp(1.9rem, 3.6vw, 2.75rem); font-weight: 850; font-stretch: 115%; letter-spacing: -0.02em; margin-bottom: 2.5rem; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 3rem; align-items: start; }
+.tools { display: grid; grid-template-columns: repeat(3, minmax(76px, 1fr)); gap: 2.5rem 1.25rem; list-style: none; margin-top: 0.5rem; }
+.tools li { display: grid; justify-items: center; align-content: start; gap: 0.85rem; text-align: center; font-size: 0.9rem; font-weight: 600; }
+.tools img { width: 44px; height: 44px; object-fit: contain; }
+.stack + .stack { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.stack h3 { font-size: 1rem; margin-bottom: 0.3rem; }
+
+.timeline { list-style: none; }
+.timeline li { position: relative; padding: 0 0 2.75rem 2rem; }
+.timeline li::before { content: ''; position: absolute; left: 0; top: 0.35rem; width: 13px; height: 13px; border-radius: 50%; background: var(--black); }
+.timeline li:not(:last-child)::after { content: ''; position: absolute; left: 6px; top: 1.45rem; bottom: -0.15rem; width: 1px; background: #bbb; }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline.plain li { padding-left: 0; }
+.timeline.plain li::before, .timeline.plain li::after { display: none; }
+.timeline h3 { font-size: 1.35rem; }
+.btn.live { margin-top: 0.85rem; min-height: 34px; padding: 0.2rem 1rem 0.2rem 0.8rem; gap: 0.45rem; font-size: 0.85rem; border-radius: 8px; }
+.period { color: var(--grey); font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem; }
+.company { font-weight: 600; margin-top: 0.25rem; }
+.job-text { max-width: 38rem; white-space: pre-line; margin-top: 0.5rem; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem 2rem; }
+.project { overflow-wrap: anywhere; }
+.cover { aspect-ratio: 16 / 10; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); border-radius: 14px; overflow: hidden; display: flex; align-items: flex-end; margin-bottom: 1.1rem; }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.cover span { padding: 1.25rem; font-size: clamp(1.8rem, 3.8vw, 3rem); font-weight: 900; font-stretch: 125%; line-height: 1; letter-spacing: -0.03em; }
+.shots { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.shots::-webkit-scrollbar { display: none; }
+.shot { flex: 0 0 100%; height: 100%; overflow: hidden; scroll-snap-align: start; }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.cover { position: relative; }
+.dots { position: absolute; left: 0; right: 0; bottom: 0.65rem; display: flex; justify-content: center; gap: 0.4rem; pointer-events: none; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
+.dots i.on { background: var(--white); }
+.about-project { margin-top: 0.85rem; }
+.about-project summary { cursor: pointer; font-weight: 700; }
+.about-project p { margin-top: 0.6rem; }
+.project h3 { font-size: 1.4rem; margin-bottom: 0.4rem; }
+.tech { color: var(--grey); font-size: 0.95rem; margin-top: 0.5rem; }
+.links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.links .btn.live { margin-top: 0; }
+.btn.live img { width: 16px; height: 16px; }
+.btn.github img { filter: invert(1); }
+.btn.github:hover img { filter: none; }
+
+.contact { border-top: 2px solid var(--black); }
+.contact .lead { max-width: 24rem; color: var(--grey); }
+.contact-links { list-style: none; margin-block: 1.5rem; display: grid; gap: 0.6rem; justify-items: start; font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; }
+.contact-links a { text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.contact form { display: grid; gap: 1rem; }
+.btn.send { justify-self: start; }
+.trap { position: absolute; left: -9999px; }
+.status { min-height: 1.6em; font-weight: 600; }
+footer { border-top: 1px solid var(--line); padding-block: 1.5rem; color: var(--grey); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .split, .grid { grid-template-columns: minmax(0, 1fr); }
+  .contact form { margin-top: 1rem; }
+}

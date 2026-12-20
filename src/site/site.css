@@ -8,7 +8,7 @@ nav { display: none; position: absolute; top: calc(100% + 0.5rem); right: 0; min
 nav.open { display: flex; }
 nav a { text-decoration: none; font-weight: 600; font-size: 1.1rem; padding-block: 0.6rem; }
 nav a:hover { text-decoration: underline; }
-.menu { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; background: var(--white); border: 0; border-radius: 12px; cursor: pointer; }
+.menu { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; background: transparent; border: 0; border-radius: 12px; cursor: pointer; }
 
 .hero h1 { display: inline-block; white-space: nowrap; font-size: 18vw; font-weight: 900; font-stretch: 125%; letter-spacing: -0.035em; line-height: 1; padding-block: clamp(2rem, 7vw, 5rem) clamp(1rem, 3vw, 2rem); }
 .pfp { width: clamp(180px, 30vw, 280px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; margin: clamp(4.5rem, 8vw, 5.5rem) auto 0; }
@@ -66,7 +66,6 @@ section[id] { scroll-margin-top: 0; }
 .btn.github img { filter: invert(1); }
 .btn.github:hover img { filter: none; }
 
-.contact { border-top: 2px solid var(--black); }
 .contact { text-align: center; }
 .contact .lead { max-width: 24rem; margin-inline: auto; color: var(--grey); }
 .contact-links { list-style: none; margin-block: 1.5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem 2rem; font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; }
@@ -86,3 +85,100 @@ footer { border-top: 1px solid var(--line); padding-block: 1.5rem; color: var(--
 
 /* Source Serif is the closest free match to the serif used by Claude. */
 body, input, textarea, button, .btn { font-family: 'Source Serif 4 Variable', Georgia, serif; }
+
+/* A sky-blue top that fades into white, with a few small clouds. */
+.hero {
+  --cloud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 36'%3E%3Cpath fill='%23fff' d='M14 34a12 12 0 0 1-1-24 10 10 0 0 1 8 2 15 15 0 0 1 28 4 9 9 0 0 1 2 18z'/%3E%3C/svg%3E");
+  display: flow-root;
+  background:
+    var(--cloud) no-repeat left 8% top 48px / 84px,
+    var(--cloud) no-repeat right 12% top 90px / 68px,
+    var(--cloud) no-repeat left 22% top 180px / 46px,
+    var(--cloud) no-repeat right 24% top 222px / 52px,
+    var(--cloud) no-repeat left 5% top 300px / 56px,
+    var(--cloud) no-repeat right 5% top 324px / 76px,
+    linear-gradient(#8fd0fb 0, #c4e7fd 280px, #fff 560px);
+}
+@media (max-width: 600px) {
+  .hero {
+    background:
+      var(--cloud) no-repeat left 7% top 48px / 68px,
+      var(--cloud) no-repeat right 7% top 88px / 56px,
+      var(--cloud) no-repeat left 5% top 190px / 40px,
+      var(--cloud) no-repeat right 6% top 222px / 46px,
+      linear-gradient(#8fd0fb 0, #c4e7fd 280px, #fff 560px);
+  }
+}
+
+/* Animations. Skipped for visitors who ask their device to reduce motion. */
+@keyframes slide-left { from { translate: -60px 0; } }
+@keyframes slide-right { from { translate: 60px 0; } }
+@keyframes zoom { from { scale: 0.9; } }
+@keyframes drift { from { translate: -14px 0; } to { translate: 14px 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* The clouds move to their own layer so they can drift behind the content. */
+  .hero { position: relative; overflow-x: clip; background: linear-gradient(#8fd0fb 0, #c4e7fd 280px, #fff 560px); }
+  .hero > * { position: relative; }
+  .hero::before { content: ''; position: absolute; inset: 0 0 auto; height: 400px; pointer-events: none; animation: drift 7s ease-in-out infinite alternate;
+    background:
+      var(--cloud) no-repeat left 8% top 48px / 84px,
+      var(--cloud) no-repeat right 12% top 90px / 68px,
+      var(--cloud) no-repeat left 22% top 180px / 46px,
+      var(--cloud) no-repeat right 24% top 222px / 52px,
+      var(--cloud) no-repeat left 5% top 300px / 56px,
+      var(--cloud) no-repeat right 5% top 324px / 76px; }
+  .tools img, .contact-links a, .screen img { transition: transform 0.2s ease; }
+  .tools li:hover img, .contact-links a[href]:hover, .screen:hover img { transform: translateY(-4px); }
+  @supports (animation-timeline: view()) {
+    /* Things slide or grow into place while scrolling, always fully visible. */
+    .msg.ask, .section h2 { animation: slide-left linear both; }
+    .msg.reply > p, .stack, .tools li, .contact .lead { animation: slide-right linear both; }
+    .timeline li { animation: slide-right linear both; }
+    .project, .contact-links li { animation: zoom linear both; }
+    .msg.reply > p, .stack, .tools li, .contact .lead, .msg.ask, .section h2, .timeline li, .project, .contact-links li { animation-timeline: view(); animation-range: entry 0% entry 140px; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 600px) {
+  .hero::before { background:
+      var(--cloud) no-repeat left 7% top 48px / 68px,
+      var(--cloud) no-repeat right 7% top 88px / 56px,
+      var(--cloud) no-repeat left 5% top 190px / 40px,
+      var(--cloud) no-repeat right 6% top 222px / 46px; }
+}
+main { overflow-x: clip; }
+
+/* Work experience as a short vertical list. */
+#experience.split { display: block; }
+.timeline { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.timeline li, .timeline li:last-child { padding: 0; }
+.timeline li::before, .timeline li::after { display: none; }
+.timeline h3 { font-size: 1.2rem; }
+.timeline .job-text { font-size: 0.95rem; }
+
+/* Work experience laid out like the tech stack. */
+#experience.wrap { width: min(720px, 100% - 2.5rem); border-top: 0; }
+#experience h2 { font-size: 1.1rem; font-weight: 700; font-stretch: normal; letter-spacing: 0; color: var(--grey); margin-bottom: 1.5rem; }
+.timeline { gap: 0; }
+.timeline li + li { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.timeline li:last-child { padding-top: 1.1rem; }
+.timeline li:first-child { padding-top: 0; }
+.timeline h3 { font-size: 1rem; }
+.timeline .company { font-weight: 400; margin-top: 0; }
+.timeline .job-text { font-size: inherit; margin-top: 0; }
+.timeline .period { font-size: 0.9rem; margin-bottom: 0.2rem; }
+.timeline .visit { margin-top: 0.25rem; }
+.see { text-align: center; }
+.btn.see-projects { margin-top: 0.5rem; border-radius: 8px; }
+
+.links { align-items: center; gap: 1.25rem; }
+.live-link { display: inline-flex; align-items: center; gap: 0.4rem; color: #0a58ca; font-weight: 700; text-decoration: none; }
+/* On phones the project previews run from edge to edge of the screen. */
+@media (max-width: 600px) {
+  .screen { width: 100vw; max-width: 100vw; margin-inline: calc(50% - 50vw); }
+  .screen img { width: 100%; max-height: none; box-shadow: none; }
+}
+
+@media (max-width: 600px) { .project { animation: none !important; } }
+/* Six contact icons: one row on larger screens, two rows of three on phones. */
+.contact-links { display: grid; grid-template-columns: repeat(6, auto); justify-content: center; gap: 2rem; }
+@media (max-width: 600px) { .contact-links { grid-template-columns: repeat(3, auto); gap: 1.75rem 2.75rem; } }

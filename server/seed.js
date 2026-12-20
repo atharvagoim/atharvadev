@@ -19,6 +19,7 @@ export const profile = {
   location: '',
   github: '',
   linkedin: '',
+  website: 'https://atharvadevelops.vercel.app',
   instagram: 'https://instagram.com/atharvaa.dev',
   resume: '',
 };

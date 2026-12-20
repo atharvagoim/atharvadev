@@ -54,7 +54,7 @@ const SCHEMA = {
       ['ai', 'AI'], ['deployment', 'Deployment'], ['extra', 'Extras'],
       ['', 'Contact', 'heading'],
       ['email', 'Email', 'email'], ['phone', 'Phone'], ['location', 'Location'],
-      ['github', 'GitHub link', 'url'], ['linkedin', 'LinkedIn link', 'url'], ['instagram', 'Instagram link', 'url'], ['resume', 'Résumé link', 'url'],
+      ['github', 'GitHub link', 'url'], ['linkedin', 'LinkedIn link', 'url'], ['instagram', 'Instagram link', 'url'], ['website', 'Website link', 'url'], ['resume', 'Résumé link', 'url'],
     ],
   },
 };

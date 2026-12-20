@@ -28,7 +28,7 @@ const FIELDS = {
     name: { max: 60, required: true }, role: { max: 100, required: true },
     about: { max: 3000 }, frontend: { max: 600 }, backend: { max: 600 }, databases: { max: 600 }, ai: { max: 600 }, mobile: { max: 600 }, uiux: { max: 600 }, deployment: { max: 600 }, extra: { max: 600 }, builds: { max: 1000 },
     email: { max: 150, email: true }, phone: { max: 30 }, location: { max: 100 },
-    github: { max: 300, url: true }, linkedin: { max: 300, url: true },
+    github: { max: 300, url: true }, linkedin: { max: 300, url: true }, website: { max: 300, url: true },
     instagram: { max: 300, url: true }, resume: { max: 500, url: true },
   },
   messages: {

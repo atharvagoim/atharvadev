@@ -4,10 +4,10 @@ import { api } from '../shared/api.js';
 const NAV = [['about', 'About'], ['experience', 'Experience'], ['projects', 'Projects'], ['contact', 'Contact']];
 const STACK = [['frontend', 'Front end'], ['backend', 'Back end'], ['databases', 'Databases'], ['ai', 'AI'], ['mobile', 'Mobile'], ['uiux', 'UI/UX'], ['deployment', 'Deployment'], ['extra', 'Extras']];
 const TOOLS = [['vscode', 'VS Code'], ['claude-code', 'Claude Code'], ['git', 'Git Bash'], ['github', 'GitHub'], ['codex', 'Codex'], ['figma', 'Figma']];
-function GlobeIcon() {
+function LinkIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5c-2.6-2.7-3.9-5.9-3.9-9.5S9.4 5.2 12 2.5z" />
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
     </svg>
   );
 }
@@ -18,6 +18,7 @@ const ICONS = {
   Phone: <svg {...svg}><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>,
   Instagram: <svg {...svg}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg>,
   GitHub: <svg {...svg} viewBox="0 0 16 16" fill="currentColor" stroke="none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" /></svg>,
+  Website: <svg {...svg}><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5c-2.6-2.7-3.9-5.9-3.9-9.5S9.4 5.2 12 2.5z" /></svg>,
   LinkedIn: <svg {...svg} fill="currentColor" stroke="none"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" /></svg>,
 };
 
@@ -129,6 +130,7 @@ function Hero({ profile }) {
       <div className="wrap">
         {profile.photoId && <img className="pfp" src={`/api/images/${profile.photoId}`} alt={`Photo of ${profile.name}`} width="280" height="280" />}
         <div><h1 ref={nameRef}>{profile.name}{profile.age && `, ${profile.age}`}</h1></div>
+        <p className="see"><a className="btn see-projects" href="#projects">See projects</a></p>
       </div>
       <div className="band">
         <div className="wrap chat">
@@ -213,7 +215,7 @@ function Project({ p }) {
       {list(p.tech).length > 0 && <p className="tech">{list(p.tech).join(', ')}</p>}
       {(p.liveUrl || p.codeUrl) && (
         <p className="links">
-          {p.liveUrl && <a className="btn outline live" href={p.liveUrl} target="_blank" rel="noreferrer"><GlobeIcon />Live site</a>}
+          {p.liveUrl && <a className="live-link" href={p.liveUrl} target="_blank" rel="noreferrer"><LinkIcon />Live site</a>}
           {p.codeUrl && <a className="btn live github" href={p.codeUrl} target="_blank" rel="noreferrer"><img src="/logos/github.svg" alt="" width="16" height="16" />GitHub repository</a>}
         </p>
       )}
@@ -229,6 +231,7 @@ function Contact({ profile }) {
     ['Instagram', profile.instagram],
     ['GitHub', profile.github],
     ['LinkedIn', profile.linkedin],
+    ['Website', profile.website],
   ];
 
   return (

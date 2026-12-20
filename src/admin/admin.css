@@ -35,13 +35,13 @@ aside [aria-current], aside [aria-current]:hover { background: var(--black); col
 .upload { display: grid; gap: 0.75rem; justify-items: start; }
 .upload img { max-width: min(320px, 100%); border: 1px solid var(--line); }
 .hint { font-size: 0.9rem; font-weight: 600; color: var(--grey); }
-.cover-preview { width: min(420px, 100%); aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
-.cover-preview img { width: 100%; height: 100%; max-width: none; border: 0; object-fit: cover; }
+.cover-preview { width: min(420px, 100%); border-radius: 0; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+.cover-preview img { width: 100%; height: auto; display: block; max-width: none; border: 0; }
 .thumbs { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.25rem; width: 100%; }
 .thumbs li { display: grid; gap: 0.6rem; }
 .thumbs li.dragging { opacity: 0.6; }
-.thumb-img { aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
-.thumb-img img { width: 100%; height: 100%; max-width: none; border: 0; object-fit: cover; }
+.thumb-img { border-radius: 0; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+.thumb-img img { width: 100%; height: auto; display: block; max-width: none; border: 0; }
 .thumb-bar { display: flex; align-items: center; gap: 0.5rem; }
 .thumb-bar span { flex: 1; font-size: 0.9rem; font-weight: 600; color: var(--grey); }
 .thumb-bar .btn { min-height: 36px; padding: 0.2rem 0.8rem; font-size: 0.9rem; }
@@ -55,9 +55,3 @@ aside [aria-current], aside [aria-current]:hover { background: var(--black); col
   .aside-foot { margin-top: 0; display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 0.5rem; }
   .rows li { flex-direction: column; }
 }
-.crop-editor { display: grid; gap: 0.75rem; width: 100%; padding: 1rem; border: 2px solid var(--black); border-radius: 14px; }
-.crop-frame { width: min(520px, 100%); aspect-ratio: 16 / 10; overflow: hidden; border-radius: 14px; background: var(--soft); cursor: grab; touch-action: none; user-select: none; }
-.crop-frame:active { cursor: grabbing; }
-.crop-frame img { width: 100%; height: 100%; max-width: none; border: 0; object-fit: cover; pointer-events: none; }
-.zoom { max-width: 520px; }
-.zoom input { width: 100%; accent-color: var(--black); }

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../shared/api.js';
-import { cropOf, cropStyle } from '../shared/crop.js';
 
 const NAV = [['about', 'About'], ['experience', 'Experience'], ['projects', 'Projects'], ['contact', 'Contact']];
 const STACK = [['frontend', 'Front end'], ['backend', 'Back end'], ['databases', 'Databases'], ['ai', 'AI'], ['mobile', 'Mobile'], ['uiux', 'UI/UX'], ['deployment', 'Deployment'], ['extra', 'Extras']];
@@ -12,6 +11,15 @@ function GlobeIcon() {
     </svg>
   );
 }
+
+const svg = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
+const ICONS = {
+  Email: <svg {...svg}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 7l8.5 6 8.5-6" /></svg>,
+  Phone: <svg {...svg}><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>,
+  Instagram: <svg {...svg}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg>,
+  GitHub: <svg {...svg} viewBox="0 0 16 16" fill="currentColor" stroke="none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" /></svg>,
+  LinkedIn: <svg {...svg} fill="currentColor" stroke="none"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" /></svg>,
+};
 
 const list = (s) => (s || '').split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -57,10 +65,7 @@ export default function App() {
                 <h3>{job.company}</h3>
                 {job.role && <p className="company">{job.role}</p>}
                 {job.description && <p className="job-text">{job.description}</p>}
-                {job.liveUrl && <a className="btn live" href={job.liveUrl} target="_blank" rel="noreferrer">
-                  <GlobeIcon />
-                  Live site
-                </a>}
+                {job.liveUrl && <a className="visit" href={job.liveUrl} target="_blank" rel="noreferrer">Visit</a>}
               </li>
             ))}
           </ol>
@@ -137,7 +142,7 @@ function Hero({ profile }) {
           )}
           {STACK.some(([key]) => list(profile[key]).length > 0) && (
             <>
-              <h2 className="msg ask">What's my tech stack?</h2>
+              <h2 className="msg ask">What powers my work?</h2>
               <div className="msg reply">
                 {STACK.map(([key, label]) => list(profile[key]).length > 0 && (
                   <div className="stack" key={label}>
@@ -172,23 +177,23 @@ function Section({ id, title, children }) {
   );
 }
 
-function Gallery({ title, ids, crops }) {
+// The picture is never put in a fixed frame: it keeps its own shape and only scales down to fit.
+function Gallery({ title, ids }) {
   const [index, setIndex] = useState(0);
+  const current = ids[index] || ids[0];
   return (
-    <>
-      <div className="shots" onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-        {ids.map((id, i) => (
-          <div className="shot" key={id}>
-            <img src={`/api/images/${id}`} alt={`Preview ${i + 1} of ${title}`} style={cropStyle(cropOf(crops, id))} loading={i ? 'lazy' : undefined} />
-          </div>
-        ))}
-      </div>
+    <div className="gallery">
+      <a className="screen" href={`/api/images/${current}`} target="_blank" rel="noreferrer" title="Open full size">
+        <img src={`/api/images/${current}`} alt={`Preview ${index + 1} of ${title}`} />
+      </a>
       {ids.length > 1 && (
-        <div className="dots" aria-hidden="true">
-          {ids.map((id, i) => <i key={id} className={i === index ? 'on' : ''} />)}
+        <div className="pages">
+          {ids.map((id, i) => (
+            <button type="button" key={id} aria-label={`Show preview ${i + 1} of ${title}`} aria-pressed={id === current} onClick={() => setIndex(i)} />
+          ))}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -196,18 +201,14 @@ function Project({ p }) {
   const images = p.images?.length ? p.images : p.imageId ? [p.imageId] : [];
   return (
     <article className="project">
-      <div className="cover">
-        {images.length > 0
-          ? <Gallery title={p.title} ids={images} crops={p.crops} />
-          : <span aria-hidden="true">{p.title}</span>}
-      </div>
+      {images.length > 0 && <Gallery title={p.title} ids={images} />}
       <h3>{p.title}</h3>
       <p>{p.summary}</p>
       {p.problem && (
-        <details className="about-project">
-          <summary>What problem it solved</summary>
+        <div className="about-project">
+          <h4>What problem it solved</h4>
           <p>{p.problem}</p>
-        </details>
+        </div>
       )}
       {list(p.tech).length > 0 && <p className="tech">{list(p.tech).join(', ')}</p>}
       {(p.liveUrl || p.codeUrl) && (
@@ -220,57 +221,31 @@ function Project({ p }) {
   );
 }
 
-const EMPTY = { name: '', email: '', message: '', website: '' };
-
 function Contact({ profile }) {
-  const [form, setForm] = useState(EMPTY);
-  const [status, setStatus] = useState({ type: '', text: '' });
-  const sending = status.type === 'sending';
-  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
-
-  async function send(e) {
-    e.preventDefault();
-    setStatus({ type: 'sending', text: '' });
-    try {
-      await api('/messages', { method: 'POST', body: form });
-      setForm(EMPTY);
-      setStatus({ type: 'ok', text: 'Message sent. I will reply to your email.' });
-    } catch (err) {
-      setStatus({ type: 'error', text: err.message });
-    }
-  }
-
+  // Every entry is listed; ones not yet filled in from the admin panel are not clickable.
   const links = [
-    profile.email && ['Email', `mailto:${profile.email}`, profile.email],
-    profile.phone && ['Phone', `tel:${profile.phone.replace(/[^+\d]/g, '')}`, profile.phone],
-    profile.instagram && ['Instagram', profile.instagram],
-    profile.github && ['GitHub', profile.github],
-    profile.linkedin && ['LinkedIn', profile.linkedin],
-  ].filter(Boolean);
+    ['Email', profile.email && `mailto:${profile.email}`, profile.email],
+    ['Phone', profile.phone && `tel:${profile.phone.replace(/[^+\d]/g, '')}`, profile.phone],
+    ['Instagram', profile.instagram],
+    ['GitHub', profile.github],
+    ['LinkedIn', profile.linkedin],
+  ];
 
   return (
     <section id="contact" className="contact">
-      <div className="wrap section split">
+      <div className="wrap section">
         <div>
           <h2>Contact</h2>
-          <p className="lead">Have a role or a project in mind? Send me a message.</p>
+          <p className="lead">Have a role or a project in mind? Get in touch.</p>
           <ul className="contact-links">
             {links.map(([label, href, text]) => (
               <li key={label}>
-                <a href={href} {...(href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}>{text || label}</a>
+                <a href={href || undefined} aria-label={label} title={text || label} {...(href?.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}>{ICONS[label]}</a>
               </li>
             ))}
           </ul>
           {profile.location && <p className="lead">{profile.location}</p>}
         </div>
-        <form onSubmit={send}>
-          <label>Your name<input required maxLength={80} autoComplete="name" value={form.name} onChange={set('name')} /></label>
-          <label>Your email<input required type="email" maxLength={150} autoComplete="email" value={form.email} onChange={set('email')} /></label>
-          <label>Message<textarea required rows={5} maxLength={3000} value={form.message} onChange={set('message')} /></label>
-          <input className="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={form.website} onChange={set('website')} />
-          <button className="btn send" disabled={sending}>{sending ? 'Sending…' : 'Send message'}</button>
-          <p role="status" className={`status ${status.type}`}>{status.text}</p>
-        </form>
       </div>
       <footer className="wrap">© {new Date().getFullYear()} {profile.name}</footer>
     </section>

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../shared/api.js';
 import { toJpegDataUrl } from './image.js';
-import { cropOf, cropStyle } from '../shared/crop.js';
 
 const KEY = 'portfolio-admin-token';
 const storage = {
@@ -15,7 +14,7 @@ const SCHEMA = {
     one: 'project',
     title: (x) => x.title,
     sub: (x) => x.tech,
-    blank: { title: '', summary: '', tech: '', liveUrl: '', codeUrl: '', about: '', problem: '', images: [], crops: {}, order: 0, published: true },
+    blank: { title: '', summary: '', tech: '', liveUrl: '', codeUrl: '', about: '', problem: '', images: [], order: 0, published: true },
     fields: [
       ['title', 'Title', 'text', true],
       ['summary', 'What is it?', 'area', true],
@@ -261,8 +260,6 @@ function Form({ fields, initial, onSave, onCancel, request }) {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [dragImg, setDragImg] = useState('');
-  const [cropId, setCropId] = useState('');
-  const grab = useRef(null);
   const set = (key, value) => setValues((v) => ({ ...v, [key]: value }));
 
   async function upload(key, file) {
@@ -326,13 +323,13 @@ function Form({ fields, initial, onSave, onCancel, request }) {
               {ids.length > 0 && (
                 <>
                   <p className="hint">How the cover looks on your site:</p>
-                  <div className="cover-preview"><img src={`/api/images/${ids[0]}`} alt="Cover preview" style={cropStyle(cropOf(values.crops, ids[0]))} /></div>
+                  <div className="cover-preview"><img src={`/api/images/${ids[0]}`} alt="Cover preview" /></div>
                   <p className="hint">All images. Drag the handle to change the order. The first one is the cover.</p>
                   <ul className="thumbs">
                     {ids.map((id, i) => (
                       <li key={id} data-img={id} className={dragImg === id ? 'dragging' : ''}>
                         <div className="thumb-img">
-                          <img src={`/api/images/${id}`} alt={`Preview ${i + 1}`} style={cropStyle(cropOf(values.crops, id))} />
+                          <img src={`/api/images/${id}`} alt={`Preview ${i + 1}`} />
                         </div>
                         <div className="thumb-bar">
                           <button
@@ -355,54 +352,11 @@ function Form({ fields, initial, onSave, onCancel, request }) {
                             </svg>
                           </button>
                           <span>{i === 0 ? 'Cover' : i + 1}</span>
-                          <button type="button" className="btn outline" onClick={() => setCropId(cropId === id ? '' : id)}>Crop</button>
                           <button type="button" className="btn outline" onClick={() => set(key, ids.filter((x) => x !== id))}>Remove</button>
                         </div>
                       </li>
                     ))}
                   </ul>
-                  {ids.includes(cropId) && (() => {
-                    const crop = cropOf(values.crops, cropId);
-                    const change = (patch) => setValues((v) => ({ ...v, crops: { ...v.crops, [cropId]: { ...crop, ...patch } } }));
-                    const clamp = (n) => Math.min(100, Math.max(0, n));
-                    return (
-                      <div className="crop-editor">
-                        <p className="hint">Crop for image {ids.indexOf(cropId) + 1}. Drag the picture to move it, and use the slider to zoom.</p>
-                        <div
-                          className="crop-frame"
-                          onPointerDown={(e) => {
-                            const img = e.currentTarget.querySelector('img');
-                            const box = e.currentTarget.getBoundingClientRect();
-                            const scale = Math.max(box.width / img.naturalWidth, box.height / img.naturalHeight);
-                            grab.current = {
-                              px: e.clientX, py: e.clientY, x: crop.x, y: crop.y,
-                              overflowX: img.naturalWidth * scale - box.width, overflowY: img.naturalHeight * scale - box.height,
-                            };
-                            e.currentTarget.setPointerCapture(e.pointerId);
-                          }}
-                          onPointerMove={(e) => {
-                            const g = grab.current;
-                            if (!g) return;
-                            change({
-                              x: g.overflowX > 1 ? clamp(g.x - ((e.clientX - g.px) / g.overflowX) * 100) : g.x,
-                              y: g.overflowY > 1 ? clamp(g.y - ((e.clientY - g.py) / g.overflowY) * 100) : g.y,
-                            });
-                          }}
-                          onPointerUp={() => { grab.current = null; }}
-                          onPointerCancel={() => { grab.current = null; }}
-                        >
-                          <img src={`/api/images/${cropId}`} alt="Crop preview" draggable="false" style={cropStyle(crop)} />
-                        </div>
-                        <label className="zoom">Zoom
-                          <input type="range" min="1" max="3" step="0.05" value={crop.z} onChange={(e) => change({ z: Number(e.target.value) })} />
-                        </label>
-                        <div className="row-actions">
-                          <button type="button" className="btn" onClick={() => setCropId('')}>Done</button>
-                          <button type="button" className="btn outline" onClick={() => change({ x: 50, y: 0, z: 1 })}>Reset</button>
-                        </div>
-                      </div>
-                    );
-                  })()}
                 </>
               )}
             </div>

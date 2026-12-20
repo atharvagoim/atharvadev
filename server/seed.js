@@ -5,14 +5,14 @@ export const profile = {
   age: '21',
   role: 'Full stack developer, Agentic AI developer and UI/UX designer.',
   about: 'I am a full stack and agentic AI developer who also works on UI/UX. I build mainly with the MERN stack, and with FastAPI and LangGraph for AI agents. I like taking a product all the way to deployment, not stopping at a prototype.\n\nI also run Appealing Apparels, a live bag and accessories store with its own storefront and admin portal, and I take on freelance work building websites, online stores, portfolios and apps.',
-  frontend: 'React, Next.js, Vite, JavaScript, UI/UX design',
-  backend: 'Node.js, Express, FastAPI, Python, REST APIs, BullMQ',
-  databases: 'MongoDB, PostgreSQL, Supabase, Redis',
-  ai: 'LangGraph, LangChain, Agentic AI, LLM integrations, RAG',
+  frontend: 'React.js, Next.js, Vite, JavaScript, TypeScript, HTML5, CSS3, Responsive Web Design, UI/UX Design, API Integration, Interactive UI Development',
+  backend: 'Node.js, Express.js, FastAPI, Python, RESTful APIs, API Development, Authentication & Authorization, Middleware, BullMQ, WebSockets, API Integration',
+  databases: 'MongoDB, PostgreSQL, Supabase, Redis, Neo4j, MySQL, Mongoose, Prisma, Drizzle ORM, Database Schema Design and Management',
+  ai: 'Agentic AI, AI Agent Development, LangGraph, LangChain, LLM Integration, RAG, Prompt Engineering, Vector Databases, AI Workflow Automation',
   mobile: '',
   uiux: '',
-  deployment: 'Vercel, Render, Custom domains',
-  extra: 'Basic understanding of system design, RWL, ORM, External API and service integrations (e.g. payment gateways), Rate limiting, JWT authentication, Role based access control, Input validation, CORS configuration, Secure environment variables',
+  deployment: 'Vercel, Render, CI/CD, GitHub Actions, Environment Configuration, Custom Domain Management, Cloud Deployment, Production Hosting',
+  extra: 'System Design, External API and service integrations (e.g. payment gateways), Security Protocols',
   builds: 'I can build full stack web applications, mobile apps, AI powered applications, autonomous AI agents, LLM integrations, dashboards, APIs, backend systems, databases, and UI/UX designs. From concept and design to development, deployment, and launch, I can turn ideas into complete digital products.',
   email: '',
   phone: '',
@@ -54,12 +54,12 @@ export const experience = [
 export const qualifications = [{"_id":"seed-be","degree":"Bachelor of Engineering","institution":"Mumbai University","period":"","score":"CGPA 8.27","order":1}];
 
 const project = (_id, order, title, summary, tech, liveUrl = '') => ({
-  _id, order, title, summary, tech, liveUrl, codeUrl: '', about: '', problem: '', images: [], crops: {}, published: true,
+  _id, order, title, summary, tech, liveUrl, codeUrl: '', about: '', problem: '', images: [], published: true,
 });
 
 export const projects = [
   project('seed-apparels', 1, 'Appealing Apparels', 'My own bag and accessories brand: a live storefront with an admin portal to run it.', '', 'https://appealingapparels.com/'),
-  project('seed-ask', 2, 'Ask Atharva', 'An AI productivity agent that handles to-dos, calendar, files, slides and meeting notes.', 'FastAPI, LangGraph'),
+  project('seed-ask', 2, 'Ask Atharva', 'An AI productivity agent that handles to-dos, calendar, files, slides and meeting notes.', ''),
   project('seed-cred', 3, 'Cred Sense', 'A credit scoring app that picks the best of three machine learning classifiers.', 'FastAPI, scikit-learn, React'),
   project('seed-pawnest', 4, 'PawNest', 'A pet supplies store with rupee pricing and a PIN protected admin portal.', 'Next.js, Vercel KV'),
 ];

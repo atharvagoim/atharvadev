@@ -12,7 +12,7 @@ const FIELDS = {
   projects: {
     title: { max: 100, required: true }, summary: { max: 600, required: true },
     tech: { max: 300 }, liveUrl: { max: 500, url: true }, codeUrl: { max: 500, url: true },
-    about: { max: 2000 }, problem: { max: 2000 }, images: { ids: true, max: 6 }, crops: { crops: true },
+    about: { max: 2000 }, problem: { max: 2000 }, images: { ids: true, max: 6 },
     order: { number: true }, published: { boolean: true },
   },
   experience: {
@@ -45,13 +45,6 @@ function clean(kind, body = {}) {
     if (rule.ids) {
       const ids = Array.isArray(body[key]) ? body[key] : [];
       out[key] = ids.filter((id) => typeof id === 'string' && /^[A-Za-z0-9-]{1,60}$/.test(id)).slice(0, rule.max);
-      continue;
-    }
-    if (rule.crops) {
-      const num = (v, lo, hi, fallback) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : fallback);
-      const given = body[key] && typeof body[key] === 'object' ? body[key] : {};
-      out[key] = Object.fromEntries((out.images || []).filter((id) => given[id] && typeof given[id] === 'object')
-        .map((id) => [id, { x: num(given[id].x, 0, 100, 50), y: num(given[id].y, 0, 100, 0), z: num(given[id].z, 1, 3, 1) }]));
       continue;
     }
     if (rule.boolean) { out[key] = body[key] !== false; continue; }

@@ -41,6 +41,33 @@ export default function App() {
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, [data]);
 
+  // Things slide or grow into place once, as they come into view. Time-based transitions run on the
+  // compositor and stay smooth, unlike animations tied frame by frame to the scroll position.
+  useEffect(() => {
+    if (!data || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const groups = [
+      ['.msg.ask, .section h2', 'from-left'],
+      ['.msg.reply > p, .stack, .tools li, .contact .lead, .timeline li', 'from-right'],
+      ['.project, .contact-links li', 'grow'],
+    ];
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    for (const [selector, kind] of groups) {
+      for (const el of document.querySelectorAll(selector)) {
+        if (el.getBoundingClientRect().top < window.innerHeight) continue; // already on screen: leave it be
+        if (el.matches('.tools li, .contact-links li')) el.style.setProperty('--i', [...el.parentElement.children].indexOf(el) % 6);
+        el.classList.add('reveal', kind);
+        io.observe(el);
+      }
+    }
+    return () => io.disconnect();
+  }, [data]);
+
   if (!data) {
     return (
       <main className="state" aria-live="polite">
@@ -114,13 +141,18 @@ function Hero({ profile }) {
   // Size the name so it spans the full content width, whatever its length.
   useEffect(() => {
     const el = nameRef.current;
+    let width = 0;
     const fit = () => {
+      // Phones fire resize when the address bar shows or hides while scrolling; only refit when the width changes.
+      const w = el.parentElement.clientWidth;
+      if (w === width) return;
+      width = w;
       el.style.fontSize = '100px';
       const size = (100 * el.parentElement.clientWidth) / el.scrollWidth;
       el.style.fontSize = `${Math.min(size * 0.995, 260)}px`;
     };
     fit();
-    document.fonts.ready.then(fit);
+    document.fonts.ready.then(() => { width = 0; fit(); });
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, [profile.name, profile.age]);
@@ -179,19 +211,77 @@ function Section({ id, title, children }) {
   );
 }
 
-// The picture is never put in a fixed frame: it keeps its own shape and only scales down to fit.
+// The pictures are never put in a fixed frame: each keeps its own shape and only scales down to fit.
+// They sit in a strip that can be swiped (or clicked through with the dots) and plays as a slideshow.
+const SLIDE_MS = 4000;
 function Gallery({ title, ids }) {
+  const trackRef = useRef(null);
   const [index, setIndex] = useState(0);
-  const current = ids[index] || ids[0];
+
+  useEffect(() => {
+    const track = trackRef.current;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setIndex(Math.round(track.scrollLeft / track.clientWidth)));
+    };
+    track.addEventListener('scroll', onScroll, { passive: true });
+    return () => { track.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
+  }, []);
+
+  const go = (i) => {
+    const track = trackRef.current;
+    track.scrollTo({ left: i * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
+  // Slideshow: advances on its own while on screen, and waits a while after the visitor touches it.
+  useEffect(() => {
+    if (ids.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const track = trackRef.current;
+    let visible = false;
+    let hovered = false;
+    let lastTouch = 0;
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.6 });
+    io.observe(track);
+    const touched = () => { lastTouch = Date.now(); };
+    const enter = () => { hovered = true; };
+    const leave = () => { hovered = false; };
+    track.addEventListener('pointerdown', touched, { passive: true });
+    track.addEventListener('touchstart', touched, { passive: true });
+    track.addEventListener('wheel', touched, { passive: true });
+    track.addEventListener('mouseenter', enter);
+    track.addEventListener('mouseleave', leave);
+    const timer = setInterval(() => {
+      if (!visible || hovered || document.hidden || Date.now() - lastTouch < SLIDE_MS * 2) return;
+      const current = Math.round(track.scrollLeft / track.clientWidth);
+      track.scrollTo({ left: ((current + 1) % ids.length) * track.clientWidth, behavior: 'smooth' });
+    }, SLIDE_MS);
+    return () => {
+      clearInterval(timer);
+      io.disconnect();
+      track.removeEventListener('pointerdown', touched);
+      track.removeEventListener('touchstart', touched);
+      track.removeEventListener('wheel', touched);
+      track.removeEventListener('mouseenter', enter);
+      track.removeEventListener('mouseleave', leave);
+    };
+  }, [ids.length]);
+
   return (
     <div className="gallery">
-      <a className="screen" href={`/api/images/${current}`} target="_blank" rel="noreferrer" title="Open full size">
-        <img src={`/api/images/${current}`} alt={`Preview ${index + 1} of ${title}`} />
-      </a>
+      <div className="track" ref={trackRef} aria-roledescription="carousel" aria-label={`Previews of ${title}`}>
+        {ids.map((id, i) => (
+          <div className="slide" key={id} aria-roledescription="slide" aria-label={`${i + 1} of ${ids.length}`}>
+            <a className="screen" href={`/api/images/${id}`} target="_blank" rel="noreferrer" title="Open full size" draggable="false">
+              <img src={`/api/images/${id}`} alt={`Preview ${i + 1} of ${title}`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+            </a>
+          </div>
+        ))}
+      </div>
       {ids.length > 1 && (
         <div className="pages">
           {ids.map((id, i) => (
-            <button type="button" key={id} aria-label={`Show preview ${i + 1} of ${title}`} aria-pressed={id === current} onClick={() => setIndex(i)} />
+            <button type="button" key={id} aria-label={`Show preview ${i + 1} of ${title}`} aria-current={i === index} onClick={() => go(i)} />
           ))}
         </div>
       )}

@@ -49,12 +49,15 @@ section[id] { scroll-margin-top: 0; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4.5rem; }
 .project { overflow-wrap: anywhere; }
 .gallery { margin-bottom: 1.25rem; }
-.screen { display: block; width: fit-content; max-width: 100%; margin-inline: auto; }
-.screen img { display: block; width: auto; height: auto; max-width: 100%; max-height: 85vh; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
-.pages { display: flex; justify-content: center; margin-top: 0.5rem; }
-.pages button { display: grid; place-items: center; width: 34px; height: 28px; padding: 0; background: none; border: 0; cursor: pointer; }
-.pages button::before { content: ''; width: 26px; height: 5px; border-radius: 0; background: #bbb; }
-.pages button[aria-pressed="true"]::before { background: var(--black); }
+.track { display: flex; align-items: center; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.track::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always; padding-block: 6px 14px; }
+.screen { display: block; width: fit-content; max-width: 100%; margin-inline: auto; -webkit-user-drag: none; }
+.screen img { display: block; width: auto; height: auto; max-width: 100%; max-height: 85vh; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); user-select: none; }
+.pages { display: flex; justify-content: center; align-items: center; margin-top: 0.25rem; }
+.pages button { display: grid; place-items: center; width: 24px; height: 28px; padding: 0; background: none; border: 0; cursor: pointer; }
+.pages button::before { content: ''; width: 8px; height: 8px; border-radius: 999px; background: #c4c4c4; transition: width 0.3s ease, background-color 0.3s ease; }
+.pages button[aria-current="true"]::before { width: 20px; background: var(--black); }
 .about-project { margin-top: 0.85rem; }
 .about-project h4 { font-size: 1.0625rem; }
 .about-project p { margin-top: 0.35rem; }
@@ -111,15 +114,12 @@ body, input, textarea, button, .btn { font-family: 'Source Serif 4 Variable', Ge
 }
 
 /* Animations. Skipped for visitors who ask their device to reduce motion. */
-@keyframes slide-left { from { translate: -60px 0; } }
-@keyframes slide-right { from { translate: 60px 0; } }
-@keyframes zoom { from { scale: 0.9; } }
-@keyframes drift { from { translate: -14px 0; } to { translate: 14px 0; } }
+@keyframes drift { from { transform: translate3d(-14px, 0, 0); } to { transform: translate3d(14px, 0, 0); } }
 @media (prefers-reduced-motion: no-preference) {
-  /* The clouds move to their own layer so they can drift behind the content. */
+  /* The clouds move on their own compositor layer so they can drift behind the content without repainting. */
   .hero { position: relative; overflow-x: clip; background: linear-gradient(#8fd0fb 0, #c4e7fd 280px, #fff 560px); }
   .hero > * { position: relative; }
-  .hero::before { content: ''; position: absolute; inset: 0 0 auto; height: 400px; pointer-events: none; animation: drift 7s ease-in-out infinite alternate;
+  .hero::before { content: ''; position: absolute; inset: 0 0 auto; height: 400px; pointer-events: none; will-change: transform; animation: drift 7s ease-in-out infinite alternate;
     background:
       var(--cloud) no-repeat left 8% top 48px / 84px,
       var(--cloud) no-repeat right 12% top 90px / 68px,
@@ -127,16 +127,22 @@ body, input, textarea, button, .btn { font-family: 'Source Serif 4 Variable', Ge
       var(--cloud) no-repeat right 24% top 222px / 52px,
       var(--cloud) no-repeat left 5% top 300px / 56px,
       var(--cloud) no-repeat right 5% top 324px / 76px; }
-  .tools img, .contact-links a, .screen img { transition: transform 0.2s ease; }
-  .tools li:hover img, .contact-links a[href]:hover, .screen:hover img { transform: translateY(-4px); }
-  @supports (animation-timeline: view()) {
-    /* Things slide or grow into place while scrolling, always fully visible. */
-    .msg.ask, .section h2 { animation: slide-left linear both; }
-    .msg.reply > p, .stack, .tools li, .contact .lead { animation: slide-right linear both; }
-    .timeline li { animation: slide-right linear both; }
-    .project, .contact-links li { animation: zoom linear both; }
-    .msg.reply > p, .stack, .tools li, .contact .lead, .msg.ask, .section h2, .timeline li, .project, .contact-links li { animation-timeline: view(); animation-range: entry 0% entry 140px; }
+  .tools img, .contact-links a { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @media (hover: hover) {
+    .screen img { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .tools li:hover img, .contact-links a[href]:hover, .screen:hover img { transform: translateY(-4px); }
   }
+  /* Reveal on scroll: App.jsx adds .reveal to things below the fold and .in once they come into view. */
+  .reveal { opacity: 0; transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i, 0) * 70ms); }
+  .reveal.from-left { transform: translate3d(-40px, 0, 0); }
+  .reveal.from-right { transform: translate3d(40px, 0, 0); }
+  .reveal.grow { transform: scale(0.94); }
+  .reveal.in { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 600px) {
+  /* Full-width previews: rise rather than grow, so nothing pokes past the screen edge. */
+  .project.reveal.grow { transform: translate3d(0, 28px, 0); }
+  .project.reveal.in { transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) and (max-width: 600px) {
   .hero::before { background:
@@ -174,11 +180,11 @@ main { overflow-x: clip; }
 .live-link { display: inline-flex; align-items: center; gap: 0.4rem; color: #0a58ca; font-weight: 700; text-decoration: none; }
 /* On phones the project previews run from edge to edge of the screen. */
 @media (max-width: 600px) {
-  .screen { width: 100vw; max-width: 100vw; margin-inline: calc(50% - 50vw); }
+  .track { width: 100vw; margin-inline: calc(50% - 50vw); }
+  .slide { padding-block: 0; }
+  .screen { width: 100%; }
   .screen img { width: 100%; max-height: none; box-shadow: none; }
 }
-
-@media (max-width: 600px) { .project { animation: none !important; } }
 /* Six contact icons: one row on larger screens, two rows of three on phones. */
 .contact-links { display: grid; grid-template-columns: repeat(6, auto); justify-content: center; gap: 2rem; }
 @media (max-width: 600px) { .contact-links { grid-template-columns: repeat(3, auto); gap: 1.75rem 2.75rem; } }
